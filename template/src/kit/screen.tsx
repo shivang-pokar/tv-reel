@@ -11,9 +11,14 @@ export {fitFontSize, fitLines} from './fit';
 
 export const SCREEN_W = 512, SCREEN_H = 384;
 
-const measurer = (font: (px: number) => string) => {
-  const c = document.createElement('canvas').getContext('2d')!;
-  return (s: string, px: number) => { c.font = font(px); return c.measureText(s).width; };
+let mctx: CanvasRenderingContext2D | null = null;
+const ctx = () => (mctx ??= document.createElement('canvas').getContext('2d')!);
+const measurer = (font: (px: number) => string) => (s: string, px: number) => { const c = ctx(); c.font = font(px); return c.measureText(s).width; };
+/** Real ink height (ascent + descent), so Devanagari marks are never cut off. */
+const heightOf = (font: (px: number) => string) => (s: string, px: number) => {
+  const c = ctx(); c.font = font(px);
+  const m = c.measureText(s);
+  return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
 };
 const wordFont = (px: number) => `${px}px ${WORD_FONT}`;
 
@@ -29,7 +34,7 @@ const drawStatic = (g: CanvasRenderingContext2D, seed: number, alpha = 1) => {
 };
 
 const drawText = (g: CanvasRenderingContext2D, text: string, color: string, glitch: number, seed: number) => {
-  const {lines, px} = fitLines(text, SCREEN_W, SCREEN_H * 0.78, measurer(wordFont));
+  const {lines, px} = fitLines(text, SCREEN_W, SCREEN_H * 0.78, measurer(wordFont), heightOf(wordFont));
   g.font = wordFont(px);
   g.textAlign = 'center';
   g.textBaseline = 'middle';

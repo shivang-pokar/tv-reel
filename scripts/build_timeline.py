@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile <studio>/src/reels/<slug>/reel.json into <studio>/public/reels/<slug>/timeline.json.
 usage: build_timeline.py <studio> <slug> [--clean]"""
-import json, math, os, sys, wave
+import json, math, os, sys, unicodedata, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETS = json.load(open(os.path.join(HERE, 'sets.json')))
@@ -54,6 +54,10 @@ def build(reel, slug, studio, voice_durs=None, force_clean=False):
         scr = s.get('screen')
         if scr and scr.get('kind') in TEXT_KINDS and not str(scr.get('text', '')).strip():
             raise ReelError(f'shot {i}: screen kind {scr["kind"]!r} needs text')
+        if scr and scr.get('kind') == 'letter':
+            n = sum(1 for ch in str(scr.get('text', '')) if not ch.isspace() and not unicodedata.category(ch).startswith('M'))
+            if n > 9:
+                raise ReelError(f'shot {i}: a "letter" screen fits at most 9 letters on the TV wall (got {n}). Use kind "word" for longer text.')
         beats = s.get('beats', 4)
         dur = float(s['sec']) if s.get('sec') else beats * beat
         shots.append({**s, 'i': i, 'beats': beats, 'start': _r(t), 'dur': _r(dur)})

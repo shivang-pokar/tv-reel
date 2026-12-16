@@ -2,6 +2,7 @@
 import React, {useEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {useFrame, useThree} from '@react-three/fiber';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, VignetteEffect, BlendFunction} from 'postprocessing';
 import {Palette, rand} from './palette';
@@ -46,26 +47,34 @@ export const Cam: React.FC<{pose: CamPose; t: number; beat: number; kick?: numbe
   return null;
 };
 
-/** Bloom + grain + chromatic aberration + vignette. Draft mode = plain render (faster). */
+/** Bloom + grain + chromatic aberration + vignette. Draft mode = plain render (faster).
+ *  Effect time is set from the frame number (not a clock) so every render of a frame is identical. */
 export const Post: React.FC<{draft?: boolean; bloom?: number; aberration?: number}> = ({draft = false, bloom = 0.9, aberration = 0.0012}) => {
   const {gl, scene, camera, size} = useThree();
-  const composer = useMemo(() => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const {composer, fx} = useMemo(() => {
     const c = new EffectComposer(gl, {frameBufferType: THREE.HalfFloatType});
     c.addPass(new RenderPass(scene, camera));
+    let pass: EffectPass | null = null;
     if (!draft) {
       const noise = new NoiseEffect({blendFunction: BlendFunction.OVERLAY});
       noise.blendMode.opacity.value = 0.16;
-      c.addPass(new EffectPass(camera,
+      pass = new EffectPass(camera,
         new BloomEffect({intensity: bloom, luminanceThreshold: 0.82, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.7}),
         new ChromaticAberrationEffect({offset: new THREE.Vector2(aberration, aberration * 0.6), radialModulation: true, modulationOffset: 0.3}),
         noise,
-        new VignetteEffect({darkness: 0.55, offset: 0.3})));
+        new VignetteEffect({darkness: 0.55, offset: 0.3}));
+      c.addPass(pass);
     }
-    return c;
+    return {composer: c, fx: pass};
   }, [gl, scene, camera, draft, bloom, aberration]);
   useEffect(() => composer.setSize(size.width, size.height), [composer, size]);
   useEffect(() => () => composer.dispose(), [composer]);
-  useFrame(() => composer.render(), 1);
+  useFrame(() => {
+    if (fx) (fx.fullscreenMaterial as unknown as {time: number}).time = frame / fps;
+    composer.render(0);
+  }, 1);
   return null;
 };
 

@@ -1,7 +1,7 @@
 // Neon tube text: glowing text on a transparent plane (bloom does the glow), on a dark backing panel.
-import React, {useMemo} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import * as THREE from 'three';
-import {WORD_FONT} from './fonts';
+import {WORD_FONT, useFontsLoaded} from './fonts';
 import {fitFontSize} from './fit';
 import {roundedBox} from './tv';
 import {rand} from './palette';
@@ -29,7 +29,9 @@ const texFor = (text: string, color: string, chevrons: boolean) => {
 };
 
 export const NeonSign: React.FC<{text: string; color: string; t: number; width?: number; position?: [number, number, number]; rotation?: [number, number, number]; flicker?: boolean; chevrons?: boolean; panel?: boolean; on?: number}> = ({text, color, t, width = 4, position, rotation, flicker = true, chevrons = false, panel = true, on = 1}) => {
-  const tex = useMemo(() => texFor(text, color, chevrons), [text, color, chevrons]);
+  const fonts = useFontsLoaded();
+  const tex = useMemo(() => texFor(text, color, chevrons), [text, color, chevrons, fonts]);
+  useEffect(() => () => tex.dispose(), [tex]);
   const r = rand(Math.floor(t * 30) + text.length);
   const fl = flicker && t < 0.5 ? (r() > 0.45 ? 1 : 0.15) : flicker && r() > 0.97 ? 0.55 : 1;
   const bright = new THREE.Color('#ffffff').multiplyScalar(2.4 * fl * on);

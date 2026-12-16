@@ -14,9 +14,9 @@ cd "$STUDIO"; mkdir -p out public/sfx public/music
 python3 -I "$HERE/voice.py" "$STUDIO" "$SLUG"
 python3 -I "$HERE/build_timeline.py" "$STUDIO" "$SLUG" "${CLEAN[@]}"
 TL="public/reels/$SLUG/timeline.json"
-read -r MUSIC THUMB_F < <(python3 -I -c "
+IFS=$'\t' read -r THUMB_F MUSIC < <(python3 -I -c "
 import json,sys;t=json.load(open(sys.argv[1]));s=t['shots'][min(1,len(t['shots'])-1)]
-print(t['music']['src'], int((s['start']+s['dur']*0.55)*t['fps']))" "$TL")
+print(int((s['start']+s['dur']*0.55)*t['fps']), t['music']['src'], sep='\t')" "$TL")
 case "$MUSIC" in
   music/bed_*) if [ ! -f "public/$MUSIC" ]; then
       IFS=_ read -r _ STYLE BPM SECS <<<"$(basename "$MUSIC" .wav)"
@@ -27,7 +27,11 @@ BROWSER=(); [ -n "$TVREEL_BROWSER" ] && BROWSER=(--browser-executable="$TVREEL_B
 GL=(--gl="${TVREEL_GL:-angle}" --chrome-mode=chrome-for-testing "${BROWSER[@]}")
 PROPS="{\"slug\":\"$SLUG\",\"draft\":$DRAFT}"
 rm -f "out/${SLUG}_thumb.jpg"
-npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --log=error || true
+LOG="out/${SLUG}_render.log"
+if ! npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --log=error >"$LOG" 2>&1; then
+  if grep -qi "webgl" "$LOG"; then python3 -I "$HERE/check_frame.py" /nonexistent >/dev/null; fi
+  echo "render failed (full log: $STUDIO/$LOG):" >&2; tail -25 "$LOG" >&2; exit 1
+fi
 python3 -I "$HERE/check_frame.py" "out/${SLUG}_thumb.jpg" >/dev/null
 npx remotion render src/index.ts Reel "out/$SLUG.mp4" --props="$PROPS" --scale=$SCALE --crf=19 "${GL[@]}" --log=error
 echo "done: $STUDIO/out/$SLUG.mp4"

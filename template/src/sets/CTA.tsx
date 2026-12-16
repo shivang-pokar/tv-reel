@@ -20,7 +20,7 @@ export const CTA: React.FC<SetProps> = ({shot, t, dur, beat, tl}) => {
     <RetroTV pal={pal} t={t} map={staticTex(frame, k)} seed={k + 9} scale={0.5} position={[x, -2.05, -1.2]} rotation={[0, -x * 0.12, 0]} antenna={false} glow={0.6} />
   );
   const center = (
-    <RetroTV pal={pal} t={t} screen={{kind: 'word', text: reveal ? kw : kw[0], fx: reveal && t < beat + 0.3 ? 'glitch' : 'none'}} seed={4} scale={1.25 * pop} position={[0, -0.2, 0.3]} glow={1.5} antenna />
+    <RetroTV pal={pal} t={t} screen={{kind: 'word', text: reveal ? kw : [...kw][0], fx: reveal && t < beat + 0.3 ? 'glitch' : 'none'}} seed={4} scale={1.25 * pop} position={[0, -0.2, 0.3]} glow={1.5} antenna />
   );
   return (
     <>

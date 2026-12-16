@@ -132,6 +132,15 @@ class TimelineTest(unittest.TestCase):
         with self.assertRaises(ReelError):
             b(r)
 
+    def test_letter_limit(self):
+        r = reel()
+        r['shots'][1]['screen'] = {'kind': 'letter', 'text': 'SUBSCRIBE!!'}
+        with self.assertRaises(ReelError) as e:
+            b(r)
+        self.assertIn('9', str(e.exception))
+        r['shots'][1]['screen'] = {'kind': 'letter', 'text': 'नमस्ते दोस्त'}
+        b(r)  # 6 letters once marks join their letter
+
     def test_force_clean(self):
         self.assertTrue(b(reel(handle='@x'), force_clean=True)['clean'])
 

@@ -3,6 +3,7 @@ import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {SetProps, ScreenSpec} from '../kit/timeline';
 import {paletteOf, rand, ease} from '../kit/palette';
+import {splitGraphemes} from '../kit/fit';
 import {RetroTV} from '../kit/tv';
 import {staticTex, barsTex} from '../kit/shared';
 import {Atmos, Cam, Lights} from '../kit/stage';
@@ -17,13 +18,13 @@ export const TVWall: React.FC<SetProps> = ({shot, t, dur, beat, tl}) => {
   const p = ease(t / dur);
   const r = rand(shot.i * 101 + 7);
   const spec = shot.screen;
-  const letters = spec?.kind === 'letter' ? [...(spec.text ?? '').replace(/\s+/g, '')] : [];
+  const letters = spec?.kind === 'letter' ? splitGraphemes((spec.text ?? '').replace(/\s+/g, '')).slice(0, 9) : [];
   // letters fill the middle row first, then the row below
   const slots: Record<string, ScreenSpec> = {};
   const mid = Math.floor(ROWS / 2);
   const PER = letters.length <= 3 ? letters.length : letters.length === 4 ? 2 : 3;
   const nRows = Math.ceil(letters.length / PER);
-  letters.slice(0, 9).forEach((ch, k) => {
+  letters.forEach((ch, k) => {
     const row = mid - Math.floor((nRows - 1) / 2) + Math.floor(k / PER);
     const inRow = Math.min(PER, letters.length - Math.floor(k / PER) * PER);
     const col = Math.floor((COLS - inRow) / 2) + (k % PER);

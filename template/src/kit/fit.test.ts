@@ -33,3 +33,21 @@ test('long two-word text wraps to two lines and gets bigger than one line', () =
 test('short text stays on one line', () => {
   assert.deepEqual(fitLines('TV', 480, 300, measure).lines, ['TV']);
 });
+
+import {splitGraphemes} from './fit';
+
+test('graphemes keep Devanagari marks with their letter', () => {
+  const parts = splitGraphemes('नमस्ते');
+  assert.ok(parts.length >= 3 && parts.length <= 4, parts.join('|'));
+  for (const p of parts) assert.ok(!/^\p{M}/u.test(p), `standalone mark in ${parts.join('|')}`);
+});
+
+test('graphemes keep emoji whole', () => {
+  assert.deepEqual(splitGraphemes('🔥TV'), ['🔥', 'T', 'V']);
+});
+
+test('tall glyphs are limited by their measured height', () => {
+  const tall = (_s: string, px: number) => px * 1.5;
+  const px = fitFontSize('कुछ', 480, 300, measure, tall);
+  assert.ok(tall('कुछ', px) <= 300 * 0.9 + 0.01, `got ${px}`);
+});
