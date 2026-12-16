@@ -1,0 +1,21 @@
+{
+  "title": "3 Claude Code shortcuts",
+  "bpm": 120,
+  "palette": "ember",
+  "music": "synth:drive",
+  "handle": "@yourhandle",
+  "part": 1,
+  "of": 2,
+  "voice": null,
+  "shots": [
+    {"set": "hero-tv", "beats": 4, "screen": {"kind": "word", "text": "3 SHORTCUTS", "fx": "glitch"}},
+    {"set": "studio-camera", "beats": 6, "screen": {"kind": "word", "text": "CLAUDE CODE"}},
+    {"set": "tv-wall", "beats": 4, "screen": {"kind": "letter", "text": "ESC"}, "neon": "NO. 1"},
+    {"set": "shelf", "beats": 4, "neon": "DOUBLE ESCAPE"},
+    {"set": "fly-through", "beats": 4, "screen": {"kind": "word", "text": "SHIFT + TAB"}},
+    {"set": "tunnel", "beats": 4, "screen": {"kind": "word", "text": "PLAN MODE"}},
+    {"set": "hero-tv", "beats": 4, "camera": "orbit", "screen": {"kind": "typing", "text": "/clear"}},
+    {"set": "hero-tv", "beats": 2, "screen": {"kind": "word", "text": "आसान"}},
+    {"set": "cta", "beats": 6, "keyword": "TIPS"}
+  ]
+}

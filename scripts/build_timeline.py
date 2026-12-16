@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compile <studio>/src/reels/<slug>/reel.json into <studio>/public/reels/<slug>/timeline.json.
-usage: build_timeline.py <studio> <slug>"""
+usage: build_timeline.py <studio> <slug> [--clean]"""
 import json, math, os, sys, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +34,7 @@ def _shots(reel):
     return shots
 
 
-def build(reel, slug, studio, voice_durs=None):
+def build(reel, slug, studio, voice_durs=None, force_clean=False):
     bpm = reel.get('bpm')
     if not isinstance(bpm, (int, float)) or not (60 <= bpm <= 180):
         raise ReelError(f'bpm must be a number from 60 to 180 (got {bpm!r})')
@@ -104,7 +104,7 @@ def build(reel, slug, studio, voice_durs=None):
     return {'fps': FPS, 'width': W, 'height': H, 'bpm': bpm, 'beat': _r(beat), 'total': total,
             'palette': palette, 'accent': reel.get('accent'), 'title': reel.get('title', ''),
             'handle': reel.get('handle'), 'part': int(reel.get('part', 1)), 'of': int(reel.get('of', 1)),
-            'clean': bool(reel.get('clean', False)), 'music': {'src': src, 'vol': vol},
+            'clean': force_clean or bool(reel.get('clean', False)), 'music': {'src': src, 'vol': vol},
             'sfx': sfx, 'voice': voice, 'shots': shots}
 
 
@@ -118,8 +118,11 @@ def _wav_dur(path):
 def main():
     studio, slug = sys.argv[1], sys.argv[2]
     src = os.path.join(studio, 'src', 'reels', slug, 'reel.json')
+    if not os.path.isfile(src):
+        print(f'reel.json not found: {src}', file=sys.stderr)
+        sys.exit(2)
     try:
-        tl = build(json.load(open(src)), slug, studio)
+        tl = build(json.load(open(src)), slug, studio, force_clean='--clean' in sys.argv[3:])
     except ReelError as e:
         print(f'reel.json error: {e}', file=sys.stderr)
         sys.exit(2)

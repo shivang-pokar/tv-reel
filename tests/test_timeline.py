@@ -132,6 +132,9 @@ class TimelineTest(unittest.TestCase):
         with self.assertRaises(ReelError):
             b(r)
 
+    def test_force_clean(self):
+        self.assertTrue(b(reel(handle='@x'), force_clean=True)['clean'])
+
     def test_defaults(self):
         tl = b(reel())
         self.assertEqual((tl['palette'], tl['part'], tl['of'], tl['clean'], tl['handle']), ('ember', 1, 1, False, None))
