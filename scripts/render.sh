@@ -28,10 +28,10 @@ GL=(--gl="${TVREEL_GL:-angle}" --chrome-mode=chrome-for-testing "${BROWSER[@]}")
 PROPS="{\"slug\":\"$SLUG\",\"draft\":$DRAFT}"
 rm -f "out/${SLUG}_thumb.jpg"
 LOG="out/${SLUG}_render.log"
-if ! npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --log=error >"$LOG" 2>&1; then
+if ! npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --timeout=120000 --log=error >"$LOG" 2>&1; then
   if grep -qi "webgl" "$LOG"; then python3 -I "$HERE/check_frame.py" /nonexistent >/dev/null; fi
   echo "render failed (full log: $STUDIO/$LOG):" >&2; tail -25 "$LOG" >&2; exit 1
 fi
 python3 -I "$HERE/check_frame.py" "out/${SLUG}_thumb.jpg" >/dev/null
-npx remotion render src/index.ts Reel "out/$SLUG.mp4" --props="$PROPS" --scale=$SCALE --crf=19 "${GL[@]}" --log=error
+npx remotion render src/index.ts Reel "out/$SLUG.mp4" --props="$PROPS" --scale=$SCALE --crf=19 "${GL[@]}" --timeout=120000 --log=error
 echo "done: $STUDIO/out/$SLUG.mp4"
