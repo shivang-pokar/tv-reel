@@ -58,9 +58,16 @@ export type TVProps = {
 const W = 2.4, H = 1.85, D = 1.5;
 const SW = 1.62, SH = 1.22, SX = -0.3;
 
-export const RetroTV: React.FC<TVProps> = ({pal, screen, t, casing, seed = 1, on = 1, antenna = true, knobs = true, legs = true, glow = 1.25, position, rotation, scale = 1, map}) => {
+/** TV whose screen draws `screen` (word, typing, …). Pass `map` instead for a shared texture (cheaper). */
+export const RetroTV: React.FC<TVProps> = (p) => (p.map ? <TVBody {...p} map={p.map} /> : <TVDrawn {...p} />);
+
+const TVDrawn: React.FC<TVProps> = (p) => {
   const frame = useCurrentFrame();
-  const tex = useScreenTexture(screen, t, frame, pal, seed);
+  const tex = useScreenTexture(p.screen, p.t, frame, p.pal, p.seed ?? 1);
+  return <TVBody {...p} map={tex} />;
+};
+
+const TVBody: React.FC<TVProps & {map: THREE.Texture}> = ({pal, t, casing, seed = 1, on = 1, antenna = true, knobs = true, legs = true, glow = 1.25, position, rotation, scale = 1, map}) => {
   const color = casing ?? pal.casing[seed % pal.casing.length];
   const screenColor = useMemo(() => new THREE.Color('#ffffff').multiplyScalar(glow), [glow]);
   const sy = on >= 1 ? 1 : Math.max(0.015, on < 0.5 ? 0.015 : (on - 0.5) * 2);
@@ -77,7 +84,7 @@ export const RetroTV: React.FC<TVProps> = ({pal, screen, t, casing, seed = 1, on
       </mesh>
       {/* screen */}
       <mesh geometry={screenGeo(SW, SH)} position={[SX, 0, D / 2 + 0.065]} scale={[sx, sy, 1]}>
-        <meshBasicMaterial map={map ?? tex} color={on > 0 ? screenColor : new THREE.Color('#050505')} toneMapped={false} />
+        <meshBasicMaterial map={map} color={on > 0 ? screenColor : new THREE.Color('#050505')} toneMapped={false} />
       </mesh>
       {/* control panel */}
       {knobs && (
