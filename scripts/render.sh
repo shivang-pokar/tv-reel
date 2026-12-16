@@ -26,7 +26,8 @@ python3 -I "$HERE/build_registry.py" "$STUDIO" >/dev/null
 BROWSER=(); [ -n "$TVREEL_BROWSER" ] && BROWSER=(--browser-executable="$TVREEL_BROWSER")
 GL=(--gl="${TVREEL_GL:-angle}" --chrome-mode=chrome-for-testing "${BROWSER[@]}")
 PROPS="{\"slug\":\"$SLUG\",\"draft\":$DRAFT}"
-npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --log=error
+rm -f "out/${SLUG}_thumb.jpg"
+npx remotion still src/index.ts Reel "out/${SLUG}_thumb.jpg" --props="$PROPS" --frame="$THUMB_F" --scale=$SCALE "${GL[@]}" --log=error || true
 python3 -I "$HERE/check_frame.py" "out/${SLUG}_thumb.jpg" >/dev/null
 npx remotion render src/index.ts Reel "out/$SLUG.mp4" --props="$PROPS" --scale=$SCALE --crf=19 "${GL[@]}" --log=error
 echo "done: $STUDIO/out/$SLUG.mp4"

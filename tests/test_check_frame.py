@@ -26,5 +26,11 @@ class CheckFrameTest(unittest.TestCase):
             self.assertIn('black', r.stdout + r.stderr)
 
 
+    def test_missing_frame_exit_code(self):
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), '..', 'scripts', 'check_frame.py'), '/nonexistent/x.jpg'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn('WebGL', r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

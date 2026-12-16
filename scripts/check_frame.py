@@ -10,7 +10,7 @@ def mean_luma(path):
     return sum(r.stdout) / max(1, len(r.stdout))
 
 
-FIX = """Frames are black: WebGL/GPU did not start in the render browser.
+FIX = """Frames are black or missing: WebGL/GPU did not start in the render browser.
 Try, in order:
   1. Run again (the first launch sometimes downloads Chrome for Testing).
   2. TVREEL_GL=swangle bash render.sh ...   (software WebGL, slower)
@@ -18,7 +18,8 @@ Try, in order:
 
 
 if __name__ == '__main__':
-    y = mean_luma(sys.argv[1])
+    import os
+    y = mean_luma(sys.argv[1]) if os.path.isfile(sys.argv[1]) else 0
     if y < 8:
         print(FIX, file=sys.stderr)
         sys.exit(3)
