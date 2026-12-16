@@ -22,7 +22,7 @@ export const Tunnel: React.FC<SetProps> = ({shot, t, dur, beat, tl}) => {
     for (let k = 0; k < PER; k++) {
       const a = (k / PER) * Math.PI * 2 + twist;
       const x = Math.cos(a) * R, y = Math.sin(a) * R * 1.35;
-      const word = (ring + k) % 3 === 0 && shot.screen;
+      const word = (ring + k) % 4 === 0 && shot.screen;
       tvs.push(
         <group key={`${ring}-${k}`} position={[x, y, z]} rotation={[0, 0, a - Math.PI / 2]}>
           <group rotation={[0.55, 0, 0]}>
@@ -43,6 +43,7 @@ export const Tunnel: React.FC<SetProps> = ({shot, t, dur, beat, tl}) => {
       <Glow color={pal.key} size={14} position={[0, 0, -RINGS * GAP - 2]} opacity={0.9} />
       <Glow color="#ffffff" size={5} position={[0, 0, -RINGS * GAP - 1]} opacity={0.5} />
       {tvs}
+      {shot.screen && <RetroTV pal={pal} t={t} screen={shot.screen} seed={shot.i + 7} position={[0, -0.05, camZ - 6.4]} rotation={[0, -0.18, 0]} glow={1.5} antenna={false} />}
     </>
   );
 };

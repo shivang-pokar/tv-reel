@@ -21,7 +21,7 @@ export const TVWall: React.FC<SetProps> = ({shot, t, dur, beat, tl}) => {
   // letters fill the middle row first, then the row below
   const slots: Record<string, ScreenSpec> = {};
   const mid = Math.floor(ROWS / 2);
-  const PER = letters.length <= 3 ? letters.length : letters.length <= 6 ? 3 : 3;
+  const PER = letters.length <= 3 ? letters.length : letters.length === 4 ? 2 : 3;
   const nRows = Math.ceil(letters.length / PER);
   letters.slice(0, 9).forEach((ch, k) => {
     const row = mid - Math.floor((nRows - 1) / 2) + Math.floor(k / PER);
