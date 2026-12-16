@@ -2,7 +2,7 @@
 import React, {useMemo} from 'react';
 import {useCurrentFrame, useVideoConfig, interpolate} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
-import {Post} from './kit/post';
+import {Post} from './kit/stage';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 
